@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI CV Optimizer & Level Assessor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8 px-4">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">AI CV Optimizer & Level Assessor</h1>
+            <p class="text-gray-600">Analyze your CV against job descriptions and get optimized recommendations</p>
+        </div>
+
+        <!-- Main Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Input Section -->
+            <div class="space-y-6">
+                <!-- CV Input -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <label for="cvInput" class="block text-lg font-semibold text-gray-700 mb-3">
+                        Your CV / Resume
+                    </label>
+                    <textarea 
+                        id="cvInput" 
+                        rows="15" 
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                        placeholder="Paste your CV content here..."></textarea>
+                </div>
+
+                <!-- Job Description Input -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <label for="jdInput" class="block text-lg font-semibold text-gray-700 mb-3">
+                        Job Description
+                    </label>
+                    <textarea 
+                        id="jdInput" 
+                        rows="15" 
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                        placeholder="Paste the job description here..."></textarea>
+                </div>
+
+                <!-- Industry Context Input -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <label for="contextInput" class="block text-lg font-semibold text-gray-700 mb-3">
+                        Industry / Domain Context
+                    </label>
+                    <input
+                        id="contextInput"
+                        type="text"
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        placeholder="e.g., B2B SaaS, Fintech, Defense Contracting"
+                    />
+                    <p class="mt-2 text-sm text-gray-500">Specify the domain to guide terminology and compliance.</p>
+                </div>
+
+                <!-- Desired Tone Input -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <label for="toneInput" class="block text-lg font-semibold text-gray-700 mb-3">
+                        Desired Tone
+                    </label>
+                    <select
+                        id="toneInput"
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white"
+                    >
+                        <option value="">Select a tone...</option>
+                        <option value="Authoritative">Authoritative</option>
+                        <option value="Persuasive">Persuasive</option>
+                        <option value="Precise & Structured">Precise & Structured</option>
+                        <option value="Consultative">Consultative</option>
+                        <option value="Innovative">Innovative</option>
+                    </select>
+                    <p class="mt-2 text-sm text-gray-500">Choose how the Professional Summary should read.</p>
+                </div>
+
+                <!-- Analyze Button -->
+                <button 
+                    id="analyzeBtn" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-lg shadow-lg transition duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    onclick="analyzeCV()">
+                    <span id="btnText">Analyze & Optimize CV</span>
+                    <span id="btnLoader" class="loading hidden ml-2"></span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="space-y-6">
+                <!-- Fit Score & Level Assessment -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">Fit Score</h3>
+                        <div id="fitScore" class="text-4xl font-bold text-indigo-600">-</div>
+                        <div class="text-xs text-gray-500 mt-1">out of 100</div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-2">Level Assessment</h3>
+                        <div id="levelAssessment" class="text-2xl font-bold text-gray-800">-</div>
+                        <div class="text-xs text-gray-500 mt-1">experience level</div>
+                    </div>
+                </div>
+
+                <!-- Summary Rationale -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">Analysis Summary</h3>
+                    <div id="summaryRationale" class="text-gray-700 leading-relaxed">
+                        <p class="text-gray-400 italic">Your analysis will appear here...</p>
+                    </div>
+                </div>
+
+                <!-- Optimized CV -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-semibold text-gray-700">Optimized CV</h3>
+                        <button 
+                            id="copyBtn" 
+                            class="hidden text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded transition duration-200"
+                            onclick="copyOptimizedCV()">
+                            Copy
+                        </button>
+                    </div>
+                    <div id="optimizedCV" class="text-gray-700 whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto p-4 bg-gray-50 rounded border border-gray-200">
+                        <p class="text-gray-400 italic">Your optimized CV will appear here...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
+            <strong class="font-bold">Error: </strong>
+            <span id="errorText"></span>
+        </div>
+    </div>
+
+    <script>
+        async function analyzeCV() {
+            const cvInput = document.getElementById('cvInput').value.trim();
+            const jdInput = document.getElementById('jdInput').value.trim();
+            const contextInput = document.getElementById('contextInput').value.trim();
+            const toneInput = document.getElementById('toneInput').value.trim();
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // Hide error message
+            errorMessage.classList.add('hidden');
+
+            // Validate inputs
+            if (!cvInput || !jdInput || !contextInput || !toneInput) {
+                errorText.textContent = 'Please provide the CV, Job Description, industry context, and desired tone.';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Show loading state
+            analyzeBtn.disabled = true;
+            btnText.textContent = 'Analyzing...';
+            btnLoader.classList.remove('hidden');
+
+            // Reset results
+            document.getElementById('fitScore').textContent = '-';
+            document.getElementById('levelAssessment').textContent = '-';
+            document.getElementById('summaryRationale').innerHTML = '<p class="text-gray-400 italic">Your analysis will appear here...</p>';
+            document.getElementById('optimizedCV').innerHTML = '<p class="text-gray-400 italic">Your optimized CV will appear here...</p>';
+            copyBtn.classList.add('hidden');
+
+            try {
+                const response = await fetch('http://localhost:3000/api/optimize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        cv: cvInput,
+                        jd: jdInput,
+                        context: contextInput,
+                        tone: toneInput
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const detail = data.details ? ` (${data.details})` : '';
+                    const raw = data.rawResponse ? ` [Raw: ${data.rawResponse}]` : '';
+                    throw new Error((data.error || 'Failed to analyze CV') + detail + raw);
+                }
+
+                // Update UI with results
+                document.getElementById('fitScore').textContent = data.fitScore || '-';
+                document.getElementById('levelAssessment').textContent = data.levelAssessment || '-';
+                document.getElementById('summaryRationale').innerHTML = `<p class="text-gray-700">${(data.summaryRationale || 'No rationale provided.').replace(/\n/g, '<br>')}</p>`;
+                document.getElementById('optimizedCV').textContent = data.optimizedCV || 'No optimized CV provided.';
+                copyBtn.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error:', error);
+                errorText.textContent = error.message || 'An error occurred while analyzing your CV. Please try again.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                // Reset button state
+                analyzeBtn.disabled = false;
+                btnText.textContent = 'Analyze & Optimize CV';
+                btnLoader.classList.add('hidden');
+            }
+        }
+
+        function copyOptimizedCV() {
+            const optimizedCV = document.getElementById('optimizedCV').textContent;
+            navigator.clipboard.writeText(optimizedCV).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('bg-green-100', 'text-green-700');
+                copyBtn.classList.remove('bg-gray-100', 'text-gray-700');
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('bg-green-100', 'text-green-700');
+                    copyBtn.classList.add('bg-gray-100', 'text-gray-700');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // Allow Enter key to trigger analysis (Ctrl/Cmd + Enter)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                analyzeCV();
+            }
+        });
+    </script>
+</body>
+</html>
+
