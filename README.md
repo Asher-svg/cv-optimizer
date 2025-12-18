@@ -9,6 +9,10 @@ A full-stack web application that uses the Gemini API to analyze CVs against job
 - **CAR/STAR Bullet Rewrites**: Every experience bullet is rewritten with quantified accomplishments
 - **Tone & Domain Control**: Guide optimization with industry context and a selectable professional tone
 - **Transparent Rationale**: Understand why the score was assigned and what was changed
+- **File Upload Support**: Upload CV and job description files directly
+- **Modern UI/UX**: Beautiful, responsive interface with animations and smooth interactions
+- **Download & Copy**: Easily copy or download your optimized CV
+- **Production Ready**: Configured for deployment on Vercel, Render, Railway, Heroku, and more
 
 ## Setup Instructions
 
@@ -36,15 +40,16 @@ A full-stack web application that uses the Gemini API to analyze CVs against job
 
 ## Usage
 
-1. Paste your CV/resume content in the **Your CV / Resume** textarea (plain text recommended)
-2. Paste the target job posting in the **Job Description** textarea
-3. Enter the **Industry / Domain Context** (e.g., Fintech, B2B SaaS, Healthcare IT)
-4. Select the **Desired Tone** for the professional summary
-5. Click **Analyze & Optimize CV**
-6. Review the structured results:
-   - **Fit Score** (1–100) and **Level Assessment**
+1. **Input Your CV**: Paste your CV/resume content in the textarea or upload a file (plain text recommended)
+2. **Input Job Description**: Paste the target job posting or upload a file
+3. **Set Industry Context**: Enter the **Industry / Domain Context** (e.g., Fintech, B2B SaaS, Healthcare IT)
+4. **Choose Tone**: Select the **Desired Tone** for the professional summary
+5. **Analyze**: Click **Analyze & Optimize CV** (or press Ctrl/Cmd + Enter)
+6. **Review Results**:
+   - **Fit Score** (1–100) with visual progress bar
+   - **Level Assessment** (Junior, Mid-Level, Senior, Staff)
    - **Analysis Summary** describing rationale and strategy
-   - **Optimized CV**: a single-column, ATS-compliant rewrite ready for export
+   - **Optimized CV**: ATS-compliant rewrite ready for copy or download
 
 ## Technology Stack
 
@@ -57,11 +62,18 @@ A full-stack web application that uses the Gemini API to analyze CVs against job
 
 ```
 cv updater/
-├── package.json          # Project dependencies
-├── .env                  # Environment variables (create this file)
+├── package.json          # Project dependencies and scripts
 ├── server.js             # Express server and API endpoints
-├── index.html            # Frontend UI
-└── README.md             # This file
+├── public/
+│   └── index.html        # Frontend UI
+├── .env                  # Environment variables (create this file)
+├── .gitignore           # Git ignore rules
+├── vercel.json          # Vercel deployment config
+├── render.yaml          # Render deployment config
+├── railway.json         # Railway deployment config
+├── Procfile             # Heroku deployment config
+├── README.md            # This file
+└── DEPLOYMENT.md        # Detailed deployment guide
 ```
 
 ## API Endpoints
@@ -69,10 +81,32 @@ cv updater/
 - `POST /api/optimize` - Analyzes CV against JD and returns optimized results
 - `GET /health` - Health check endpoint
 
+## Deployment
+
+This application is ready to deploy to various platforms. See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions.
+
+**Quick Deploy Options:**
+- **Vercel**: Connect your GitHub repo and deploy in minutes
+- **Render**: Free tier available, easy Git integration
+- **Railway**: Simple deployment with automatic HTTPS
+- **Heroku**: Classic platform with CLI support
+
+All deployment configurations are included in the repository.
+
 ## Notes
 
 - Ensure your `.env` file stays private (`.gitignore` already excludes it)
-- The server runs on port 3000 by default
+- The server runs on port 3000 by default (or `PORT` environment variable)
 - The Gemini prompt architecture enforces a four-phase chain-of-thought workflow (semantic extraction → critique → transformation → compliance check)
 - All optimized bullets are required to include measurable results; review any low-confidence metrics before sending your CV
+- The frontend automatically detects the API URL, so it works in both localhost and production environments
+
+## Recent Updates
+
+- ✨ Enhanced UI with modern design, animations, and better UX
+- 📁 Added file upload support for CV and job descriptions
+- 🚀 Production-ready deployment configurations
+- 📊 Visual progress bars and improved feedback
+- 💾 Download and copy functionality for optimized CVs
+- 🔧 Improved error handling and loading states
 

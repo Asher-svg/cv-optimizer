@@ -2,13 +2,22 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Validate environment variables
+if (!process.env.GEMINI_API_KEY) {
+  console.error('ERROR: GEMINI_API_KEY is not set in environment variables.');
+  console.error('Please set GEMINI_API_KEY in your .env file or environment variables.');
+  process.exit(1);
+}
+
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static('public'));
 
 // Initialize Gemini AI
@@ -148,12 +157,33 @@ Please execute the mandated workflow (semantic extraction, critique, content tra
 
 // Health check endpoint
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', message: 'CV Optimizer API is running' });
+  res.json({ 
+    status: 'ok', 
+    message: 'CV Optimizer API is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Root endpoint - serve index.html
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ 
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'production' ? 'An error occurred' : err.message
+  });
 });
 
 // Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-  console.log(`Make sure to set GEMINI_API_KEY in your .env file`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server is running on port ${PORT}`);
+  console.log(`📍 Local: http://localhost:${PORT}`);
+  if (process.env.NODE_ENV === 'production') {
+    console.log(`🌐 Production mode enabled`);
+  }
 });
 
